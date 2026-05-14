@@ -1,0 +1,164 @@
+import { VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+export component Win inherits Dialog {
+    background: #8242;
+    no-frame: true;
+    padding: 0px;
+    always-on-top: false;
+
+    in-out property window_on_top <=> self.always-on-top;
+    in-out property window_width <=> self.width;
+    in-out property window_height <=> self.height;
+
+    in property <[{name: string, lbl: string}]> btns: [];
+    in property <[{name: string, lbl: string}]> inps: [];
+    in property <[{name: string, lbl: string, tids: [int]}]> tools: [];
+
+    pure callback exe(string, string);
+    pure callback pev(string, PointerEventKind, PointerEventButton, string);
+    pure callback iev(string, string, string);
+
+    in-out property <[{img: image,row: int,col:int}]> background_images: [];
+    property <[image]> images: [    @image-url("assets/heart.png"),
+                                    @image-url("assets/xmark.png"),
+                                    @image-url("assets/play-favs.png"),
+                                    @image-url("assets/circle-play.png"),
+                                    @image-url("assets/volume-high.png"),
+                                    @image-url("assets/background.png"),
+                                    @image-url("assets/1.png"),
+                                    @image-url("assets/2.png"),
+                                    @image-url("assets/2.png") ];
+
+    Rectangle {
+        GridLayout {
+            width: parent.width;
+            height: parent.height;
+            for b in background_images:
+            Image {
+                height: parent.height * 0.5;
+                source: b.img;
+                row: b.row;
+                col: b.col;
+            }
+        }
+        width: parent.width;
+        height: parent.height;
+        padding: 3px;
+        background: #000;
+        VerticalLayout {
+            for itm in root.tools:
+            Rectangle {
+                height: 44px;
+                Text {
+                    x: 5px;
+                    y: 5px;
+                    width: parent.width - 98px;
+                    height: parent.height - 10px;
+                    font-size: 17pt;
+                    color: #ddd;
+                    text: itm.lbl;
+                    opacity: 1.0;
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    for ti in itm.tids:
+                    Rectangle {
+                        width: 44px;
+                        height: parent.height;
+                        background: @linear-gradient(45deg, #000 0%, #444 50%, #000 100%);
+                        TouchArea {
+                            clicked => {
+                               root.iev("clicked", ti, itm.name);
+                            }
+                            Image {
+                                height: parent.height - 10px;
+                                width: parent.width - 10px;
+                                source: images[ti];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            x: parent.padding;
+            y: parent.padding;
+            width: parent.width - 2 * parent.padding;
+            height: parent.height - 2 * parent.padding;
+            spacing: parent.padding;
+            for itm in root.btns:
+            TouchArea {
+                clicked => {
+                   root.exe("clicked", itm.name);
+                }
+                pointer-event(event) => {
+                   root.pev("event", event.kind, event.button, itm.name);
+                }
+                Rectangle {
+                    height: 100%;
+                    background: @linear-gradient(45deg, #000 0%, #444 50%, #000 100%);
+                    Text {
+                        font-size: 17pt;
+                        color: #fff;
+                        text: itm.lbl;
+                    }
+                }
+            }
+            for itm in root.inps:
+            Rectangle {
+                height: 100%;
+                background: @linear-gradient(45deg, #000 0%, #444 50%, #000 100%);
+                Rectangle {
+                    background: #FFFFFF;
+                    place:= Text {
+                        x: 0;
+                        width: parent.width;
+                        font-size: 17pt;
+                        color: #888;
+                        text: itm.lbl;
+                        opacity: 1.0;
+                    }
+                    TextInput {
+                        x: 0;
+                        width: parent.width;
+                        changed has-focus => {
+                            if self.has-focus {
+                                place.opacity = 0.5;
+                            } else {
+                                place.opacity = 1.0;
+                            }
+                        }
+                        changed text => {
+                            if self.text == "" {
+                                place.visible = true;
+                            } else {
+                                place.visible = false;
+                            }
+                        }
+                        accepted => {
+                           root.iev("accepted", self.text, itm.name);
+                        }
+                        font-size: 17pt;
+                        color: #444;
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component App inherits Window {
+    x: 0;
+    y: 0;
+    background: #88f8;
+    no-frame: true;
+    width: 1px;
+    height: 1px;
+    padding: 0px;
+    always-on-top: false;
+
+    in-out property main_on_top <=> self.always-on-top;
+    in-out property main_visible <=> self.visible;
+}
+

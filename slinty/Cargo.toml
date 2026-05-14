@@ -1,0 +1,12 @@
+[package]
+name = "slinty"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+rand = "0.10.0"
+slint = { version = "1.15.1", default-features = false, features = ["backend-winit-x11","renderer-femtovg","compat-1-2"] }
+smol = "2.0.2"
+
+[build-dependencies]
+slint-build = { version = "1.15.1" }

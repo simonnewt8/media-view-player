@@ -1,0 +1,13 @@
+[package]
+name = "spv"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+slinty = { path = "slinty" }
+smol = "2.0.2"
+rand = "0.10.0"
+walkdir = "2.5.0"
+serde = "1.0.228"
+serde_json = "1.0.149"
+md5 = "0.8.0"
